@@ -1,0 +1,53 @@
+{
+    "name": "r3ch1/feature-flags-client",
+    "description": "Cliente Laravel para feature flags centralizadas (Modelo B): a app é a fonte da verdade das suas flags via Laravel Pennant e expõe uma API REST consumida por um backoffice central.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "feature-flags",
+        "feature-toggles",
+        "pennant"
+    ],
+    "authors": [
+        {
+            "name": "Heric Honkis",
+            "email": "heric@arb.systems"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^11.0|^12.0",
+        "illuminate/http": "^11.0|^12.0",
+        "illuminate/database": "^11.0|^12.0",
+        "illuminate/routing": "^11.0|^12.0",
+        "illuminate/console": "^11.0|^12.0",
+        "laravel/pennant": "^1.0",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0|^10.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "R3ch1\\FeatureFlags\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "R3ch1\\FeatureFlags\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "R3ch1\\FeatureFlags\\FeatureFlagsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}
