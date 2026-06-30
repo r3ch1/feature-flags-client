@@ -1,6 +1,6 @@
 # feature-flags-client
 
-Cliente Laravel para **feature flags centralizadas** (Modelo B). A própria app é a
+Cliente Laravel para **feature flags centralizadas**.A própria app é a
 **fonte da verdade** das suas flags (via [Laravel Pennant](https://laravel.com/docs/pennant))
 e expõe uma API REST consumida por um **backoffice central** que serve de console
 de leitura/alteração.
