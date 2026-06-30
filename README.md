@@ -19,7 +19,8 @@ backoffice (console/proxy)  ──REST──>  sua app (fonte da verdade)
 - Model `R3ch1\FeatureFlags\Models\FeatureFlag`.
 - API REST: `GET /api/feature-flags`, `GET/PUT /api/feature-flags/{key}`, `POST /api/feature-flags/sync`.
 - Middleware de auth serviço-a-serviço (`feature-flags.key`, header `X-Feature-Flags-Key`).
-- Registro automático das flags no Pennant a partir da config.
+- **Auto-discovery** das flags: varre `app/Features/` e registra cada classe com `resolve(): bool` — sem lista manual.
+- Registro automático das flags no Pennant (descobertas + declaradas na config).
 - Comando `php artisan flags:sync` (garante as flags locais e registra a app no backoffice).
 
 ## Requisitos
@@ -87,19 +88,12 @@ FEATURE_FLAGS_REGISTER_KEY=troque-isto    # secret global do auto-registro (casa
 PENNANT_STORE=database
 ```
 
-Declare as flags conhecidas em `config/feature-flags.php`:
+### Flags com regra de negócio — auto-discovery (`app/Features/`)
 
-```php
-'features' => [
-    // flag simples: o estado vem direto da tabela feature_flags
-    'new-pricing' => null,
-
-    // resolver custom: classe com método resolve(): bool (regra de negócio extra)
-    'express-checkout' => \App\Features\ExpressCheckout::class,
-],
-```
-
-Resolver custom (opcional) — só quando a flag precisa de mais que on/off persistido:
+Basta criar uma classe em `app/Features/` com um método `resolve(): bool`. O package
+a descobre e registra sozinho — **sem listar nada na config**. A chave da flag vem da
+propriedade pública `$name` (fallback: kebab-case do nome da classe, ex.
+`ExpressCheckout` → `express-checkout`):
 
 ```php
 namespace App\Features;
@@ -116,6 +110,23 @@ class ExpressCheckout
         // ...ou aplique segmentação / % rollout aqui.
     }
 }
+```
+
+O diretório/namespace são configuráveis (`feature-flags.features_path` /
+`feature-flags.features_namespace`); o padrão segue a convenção PSR-4 (`app/Features` →
+`App\Features\`).
+
+### Flags on/off simples — config
+
+Flags sem classe (estado vem direto da tabela `feature_flags`) ficam em
+`config/feature-flags.php`. A config também tem **precedência** sobre o auto-discovery
+da mesma chave (permite pinar ou forçar `null`):
+
+```php
+'features' => [
+    // flag simples: o estado vem direto da tabela feature_flags
+    'new-pricing' => null,
+],
 ```
 
 ## Uso

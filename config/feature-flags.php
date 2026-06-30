@@ -68,20 +68,36 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Flags conhecidas desta app
+    | Auto-discovery de features (app/Features/)
     |--------------------------------------------------------------------------
     |
-    | Mapeia a chave da flag (usada no backoffice e em Feature::active('...'))
-    | para o seu resolver:
+    | O package varre este diretório e registra automaticamente cada classe que
+    | tenha um método resolve(): bool como resolver custom de uma flag. A chave
+    | vem da propriedade pública $name da classe (fallback: kebab-case do nome
+    | da classe — ExpressCheckout -> express-checkout). Assim flags com regra de
+    | negócio própria não precisam ser listadas manualmente em 'features' abaixo.
+    |
+    | Mantém-se a convenção PSR-4 padrão do Laravel (app/ -> App\).
+    */
+    'features_path'      => null, // null = app_path('Features')
+    'features_namespace' => 'App\\Features\\',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Flags declaradas manualmente
+    |--------------------------------------------------------------------------
+    |
+    | Complementa o auto-discovery. Use para flags on/off SIMPLES, que não têm
+    | classe resolver (o estado vem direto da tabela feature_flags):
     |
     |   'chave' => null              // flag simples: lê direto a tabela feature_flags
-    |   'chave' => MinhaFeature::class // resolver custom (classe com método resolve(): bool)
+    |   'chave' => MinhaFeature::class // resolver custom explícito (tem precedência
+    |                                  // sobre o auto-discovery da mesma chave)
     |
-    | Um resolver custom recebe a app e pode aplicar regra de negócio
-    | (segmentação, % rollout, etc) além do estado on/off persistido.
+    | Um resolver custom pode aplicar regra de negócio (segmentação, % rollout,
+    | etc) além do estado on/off persistido.
     */
     'features' => [
-        // 'new-pricing'      => null,
-        // 'express-checkout' => \App\Features\ExpressCheckout::class,
+        // 'new-pricing' => null,
     ],
 ];

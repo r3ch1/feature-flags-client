@@ -4,11 +4,13 @@ namespace R3ch1\FeatureFlags\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
+use R3ch1\FeatureFlags\FeatureDiscovery;
 use R3ch1\FeatureFlags\Models\FeatureFlag;
 
 /**
- * Garante uma linha local para cada flag conhecida (config feature-flags.features)
- * e registra esta app no backoffice central. Pensado para rodar no deploy.
+ * Garante uma linha local para cada flag conhecida (auto-discovery de
+ * app/Features/ + config feature-flags.features) e registra esta app no
+ * backoffice central. Pensado para rodar no deploy.
  *
  * Equivalente em CLI ao endpoint POST /api/feature-flags/sync.
  */
@@ -20,13 +22,19 @@ class SyncFeatureFlagsCommand extends Command
 
     public function handle(): int
     {
-        $keys = array_keys(config('feature-flags.features', []));
+        $features = FeatureDiscovery::all();
+        $keys = array_keys($features);
 
         foreach ($keys as $key) {
             FeatureFlag::firstOrCreate(['key' => $key], ['enabled' => false]);
         }
 
         $this->info(sprintf('%d flag(s) garantida(s): %s', count($keys), implode(', ', $keys) ?: '—'));
+
+        $discovered = array_keys(FeatureDiscovery::discovered());
+        if ($discovered) {
+            $this->line('  ↳ auto-descobertas em app/Features/: ' . implode(', ', $discovered));
+        }
 
         $backofficeUrl = config('feature-flags.backoffice_url');
 

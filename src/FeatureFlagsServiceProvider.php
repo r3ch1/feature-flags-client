@@ -59,12 +59,15 @@ class FeatureFlagsServiceProvider extends ServiceProvider
     /**
      * Registra cada flag conhecida no Pennant.
      *
+     * A lista vem do FeatureDiscovery: classes auto-descobertas em app/Features/
+     * (resolvers custom) mescladas com as flags declaradas na config.
+     *
      *   'chave' => null          -> lê direto a tabela feature_flags
      *   'chave' => Resolver::class -> delega para o resolver custom (resolve(): bool)
      */
     protected function defineFeatures(): void
     {
-        foreach ((array) config('feature-flags.features', []) as $key => $resolver) {
+        foreach (FeatureDiscovery::all() as $key => $resolver) {
             Feature::define($key, function () use ($key, $resolver) {
                 if (is_string($resolver) && $resolver !== '' && class_exists($resolver)) {
                     return (bool) app($resolver)->resolve();

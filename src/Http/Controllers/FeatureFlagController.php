@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use Laravel\Pennant\Feature;
+use R3ch1\FeatureFlags\FeatureDiscovery;
 use R3ch1\FeatureFlags\Models\FeatureFlag;
 
 /**
@@ -74,8 +75,8 @@ class FeatureFlagController extends Controller
 
     /**
      * POST /api/feature-flags/sync
-     * Garante uma linha para cada flag conhecida (definida em config) e
-     * registra esta app no backoffice central (chamado no deploy).
+     * Garante uma linha para cada flag conhecida (auto-discovery de app/Features/
+     * + config) e registra esta app no backoffice central (chamado no deploy).
      */
     public function sync(): JsonResponse
     {
@@ -101,7 +102,7 @@ class FeatureFlagController extends Controller
 
         return response()->json([
             'data' => [
-                'flags'                    => array_keys(config('feature-flags.features', [])),
+                'flags'                    => FeatureDiscovery::keys(),
                 'registered_in_backoffice' => $registered,
             ],
         ]);
@@ -111,7 +112,7 @@ class FeatureFlagController extends Controller
 
     private function ensureRows(): void
     {
-        foreach (array_keys(config('feature-flags.features', [])) as $key) {
+        foreach (FeatureDiscovery::keys() as $key) {
             FeatureFlag::firstOrCreate(['key' => $key], ['enabled' => false]);
         }
     }
